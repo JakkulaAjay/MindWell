@@ -19,6 +19,12 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: Date.now,
   },
+  joinedForums: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Forum", // Reference to the Forum model
+    },
+  ],
 });
 
 // Hash the password before saving

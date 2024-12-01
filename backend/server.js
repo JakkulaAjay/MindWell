@@ -4,6 +4,8 @@ const bodyParser = require("body-parser");
 const connectDB = require("./config/db");
 const cors = require("cors");
 const chatbotRoutes = require('./controllers/cbc'); 
+const forumRoutes = require("./routes/forumroutes");
+
 
 
 dotenv.config();
@@ -24,11 +26,12 @@ app.get("/", (req, res) => {
 });
 
 
-
+app.use("/api/forums", forumRoutes);
 // Define routes for authentication, chatbot, etc. (these will be created later)
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/chat", require("./routes/chatRoutes"));
-app.use("/api", chatbotRoutes);
+
+
 
 // Start the server
 const PORT = process.env.PORT || 5000;

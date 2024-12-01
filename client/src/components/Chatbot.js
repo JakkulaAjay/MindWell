@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
-import './Chatbot.css'; // Make sure the styling is applied
+import SpeechRecognition, {
+  useSpeechRecognition,
+} from "react-speech-recognition";
+import "./Chatbot.css"; // Make sure the styling is applied
 
 const Chatbot = () => {
   const [message, setMessage] = useState("");
@@ -36,7 +38,6 @@ const Chatbot = () => {
     const newMessage = { sender: "user", text: message };
     setChatHistory([...chatHistory, newMessage]);
     setMessage("");
-  
 
     // Call OpenAI API for chatbot response
     try {
@@ -63,11 +64,11 @@ const Chatbot = () => {
     }
     speakText("data reply");
   };
-  
+
   // Function to handle TTS (Text-to-Speech)
   const speakText = (text) => {
     const speech = new SpeechSynthesisUtterance(text);
-    speech.lang = 'en-US';  // You can adjust the language and voice
+    speech.lang = "en-US"; // You can adjust the language and voice
     window.speechSynthesis.speak(speech);
   };
 
@@ -75,7 +76,7 @@ const Chatbot = () => {
   const handleMicToggle = () => {
     if (micActive) {
       SpeechRecognition.stopListening();
-      setMessage(transcript);  // Set the final transcription to the message
+      setMessage(transcript); // Set the final transcription to the message
       resetTranscript();
     } else {
       SpeechRecognition.startListening({ continuous: true });
@@ -93,6 +94,60 @@ const Chatbot = () => {
         <p>{msg.text}</p>
       </div>
     ));
+  };
+
+  // Function to handle the end of the chat (save chat history)
+  // const handleEndChat = async () => {
+  //   // Send chat history to the backend when the chat ends
+  //   try {
+  //     for (const chat of chatHistory) {
+  //       if (chat.sender === "user" || chat.sender === "bot") {
+  //         await fetch("http://localhost:5000/api/history", {
+  //           method: "POST",
+  //           headers: {
+  //             "Content-Type": "application/json",
+  //             Authorization: Bearer ${localStorage.getItem("token")},
+  //           },
+  //           body: JSON.stringify({
+  //             userMessage: chat.sender === "user" ? chat.text : null,
+  //             botResponse: chat.sender === "bot" ? chat.text : null,
+  //           }),
+  //         });
+  //       }
+  //     }
+  //     navigate("/analytics"); // Redirect to analytics after saving chat history
+  //   } catch (error) {
+  //     console.error("Error saving chat history:", error);
+  //   }
+  // };
+  // Function to handle the end of the chat (save chat history)
+  // Function to handle the end of the chat (save chat history)
+  const handleEndChat = async () => {
+    // Send the entire chat history to the backend when the chat ends
+    try {
+      for (const chat of chatHistory) {
+        // Prepare the message data for both user and bot
+        const messageData = {
+          userMessage: chat.sender === "user" ? chat.text : null,
+          botResponse: chat.sender === "bot" ? chat.text : null,
+        };
+
+        // Only send the message data if it has a userMessage or a botResponse
+        if (messageData.userMessage || messageData.botResponse) {
+          await fetch("http://localhost:5000/api/history", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+            body: JSON.stringify(messageData),
+          });
+        }
+      }
+      navigate("/analytics"); // Redirect to analytics after saving chat history
+    } catch (error) {
+      console.error("Error saving chat history:", error);
+    }
   };
 
   return (
@@ -120,15 +175,13 @@ const Chatbot = () => {
         </div>
 
         {/* Conversation Box */}
-        <div className="conversation-box">
-          {renderChatHistory()}
-        </div>
+        <div className="conversation-box">{renderChatHistory()}</div>
 
         {/* Message Input (with live transcription) */}
         <form onSubmit={handleSendMessage} className="chat-form">
           <textarea
             type="text"
-            value={micActive ? transcript : message}  // Display transcript if mic is on
+            value={micActive ? transcript : message} // Display transcript if mic is on
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Type or speak your message..."
           />
@@ -148,7 +201,7 @@ const Chatbot = () => {
 
       {/* End Chat Button (on the other side) */}
       <div className="end-chat-button-container">
-        <button onClick={() => navigate("/analytics")} className="end-chat-button">
+        <button onClick={handleEndChat} className="end-chat-button">
           End Chat
         </button>
       </div>
