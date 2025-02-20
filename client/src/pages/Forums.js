@@ -1,5 +1,34 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import "../styles/forums.css";
+
+const mockRecommendedForums = [
+  { _id: "1", name: "Technology", description: "All things tech" },
+  { _id: "2", name: "Health & Wellness", description: "Discuss health topics" },
+  { _id: "3", name: "Programming", description: "Talk about coding" },
+];
+
+const mockJoinedForums = [
+  { _id: "1", name: "Technology", description: "All things tech" },
+];
+
+const mockPosts = [
+  {
+    _id: "101",
+    user: { name: "John Doe" },
+    content: "This is a great forum for tech enthusiasts!",
+  },
+  {
+    _id: "102",
+    user: { name: "Jane Smith" },
+    content: "Let's talk about the latest gadgets!",
+  },
+];
+
+const mockSearchResults = [
+  { _id: "2", name: "Health & Wellness", description: "Discuss health topics" },
+  { _id: "3", name: "Programming", description: "Talk about coding" },
+];
 
 const Forums = () => {
   const [recommendedForums, setRecommendedForums] = useState([]);
@@ -19,118 +48,146 @@ const Forums = () => {
   }, []);
 
   const fetchRecommendedForums = async () => {
-    const { data } = await axios.get("/api/forums/recommended");
-    setRecommendedForums(data);
+    setRecommendedForums(mockRecommendedForums);
   };
 
   const fetchJoinedForums = async () => {
-    // Fetch user-specific forums from backend
-    // This can be fetched from /api/users/:id/joinedForums
-  };
-
-  const handleSearch = async () => {
-    const { data } = await axios.get(`/api/forums/search?name=${searchTerm}`);
-    setSearchResults(data);
+    setJoinedForums(mockJoinedForums);
   };
 
   const handleCreateForum = async () => {
-    const { data } = await axios.post("/api/forums/create", {
-      ...newForum,
-      userId,
-    });
-    setRecommendedForums([...recommendedForums, data]);
+    const newForumData = { ...newForum, _id: Date.now().toString() };
+    setRecommendedForums([...recommendedForums, newForumData]);
     setNewForum({ name: "", description: "" });
   };
 
   const handleJoinForum = async (forumId) => {
-    await axios.post("/api/forums/join", { forumId, userId });
-    fetchJoinedForums();
+    const forum = mockRecommendedForums.find((forum) => forum._id === forumId);
+    setJoinedForums([...joinedForums, forum]);
   };
 
   const fetchPosts = async (forumId) => {
-    const { data } = await axios.get(`/api/forums/${forumId}/posts`);
-    setForumPosts(data);
+    setForumPosts(mockPosts);
   };
 
   const handlePost = async () => {
-    const { data } = await axios.post("/api/forums/post", {
-      forumId: selectedForum._id,
-      userId,
+    const newPostData = {
+      _id: Date.now().toString(),
+      user: { name: "User" },
       content: newPost,
-    });
-    setForumPosts([...forumPosts, data]);
+    };
+    setForumPosts([...forumPosts, newPostData]);
     setNewPost("");
   };
 
+  const handleSearch = async () => {
+    const results = mockSearchResults.filter((forum) =>
+      forum.name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setSearchResults(results);
+  };
+
   return (
-    <div style={{ display: "flex" }}>
-      {/* Left Panel */}
-      <div style={{ width: "20%", borderRight: "1px solid #ccc", padding: "10px" }}>
+    <div className="forums-container">
+      <div className="left-panel">
         <h3>My Forums</h3>
         {joinedForums.map((forum) => (
-          <div key={forum._id} onClick={() => { setSelectedForum(forum); fetchPosts(forum._id); }}>
+          <div
+            key={forum._id}
+            className="forum-item"
+            onClick={() => {
+              setSelectedForum(forum);
+              fetchPosts(forum._id);
+            }}
+          >
             {forum.name}
           </div>
         ))}
       </div>
 
-      {/* Main Content */}
-      <div style={{ width: "60%", padding: "10px" }}>
+      <div className="main-content">
         {selectedForum ? (
           <>
             <h3>{selectedForum.name}</h3>
-            <div>
+            <div className="posts">
               {forumPosts.map((post) => (
-                <div key={post._id}>
+                <div key={post._id} className="post-item">
                   <strong>{post.user.name}</strong>: {post.content}
                 </div>
               ))}
             </div>
-            <textarea value={newPost} onChange={(e) => setNewPost(e.target.value)} />
-            <button onClick={handlePost}>Post</button>
+            <textarea
+              className="post-input"
+              value={newPost}
+              onChange={(e) => setNewPost(e.target.value)}
+              placeholder="Write a post..."
+            />
+            <button className="post-button" onClick={handlePost}>
+              Post
+            </button>
           </>
         ) : (
           <>
             <h3>Recommended Forums</h3>
             {recommendedForums.map((forum) => (
-              <div key={forum._id}>
+              <div key={forum._id} className="forum-item">
                 {forum.name} - {forum.description}
-                <button onClick={() => handleJoinForum(forum._id)}>Join</button>
+                <button
+                  className="join-button"
+                  onClick={() => handleJoinForum(forum._id)}
+                >
+                  Join
+                </button>
               </div>
             ))}
 
             <h3>Create a Forum</h3>
             <input
+              className="input-field"
               type="text"
               placeholder="Forum Name"
               value={newForum.name}
-              onChange={(e) => setNewForum({ ...newForum, name: e.target.value })}
+              onChange={(e) =>
+                setNewForum({ ...newForum, name: e.target.value })
+              }
             />
             <textarea
+              className="input-field"
               placeholder="Forum Description"
               value={newForum.description}
-              onChange={(e) => setNewForum({ ...newForum, description: e.target.value })}
+              onChange={(e) =>
+                setNewForum({ ...newForum, description: e.target.value })
+              }
             />
-            <button onClick={handleCreateForum}>Create</button>
+            <button className="create-button" onClick={handleCreateForum}>
+              Create
+            </button>
           </>
         )}
       </div>
 
-      {/* Right Panel */}
-      <div style={{ width: "20%", borderLeft: "1px solid #ccc", padding: "10px" }}>
+      <div className="right-panel">
         <h3>Search Forums</h3>
         <input
+          className="input-field"
           type="text"
           placeholder="Search..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <button onClick={handleSearch}>Search</button>
-        <div>
+        <button className="search-button" onClick={handleSearch}>
+          Search
+        </button>
+        <div className="search-results">
           {searchResults.map((forum) => (
-            <div key={forum._id}>
+            <div key={forum._id} className="forum-item">
               {forum.name}
-              <button onClick={() => handleJoinForum(forum._id)}>Join</button>
+              <button
+                className="join-button"
+                onClick={() => handleJoinForum(forum._id)}
+              >
+                Join
+              </button>
             </div>
           ))}
         </div>
